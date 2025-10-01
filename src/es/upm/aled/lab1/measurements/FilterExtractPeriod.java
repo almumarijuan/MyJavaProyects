@@ -7,6 +7,9 @@ package es.upm.aled.lab1.measurements;
  *
  */
 public class FilterExtractPeriod implements Filter {
+	
+	private int max;
+	private int min;
 
 	/**
 	 * Builds the Filter from the [min, max] range defining the period that needs to
@@ -20,14 +23,25 @@ public class FilterExtractPeriod implements Filter {
 	 * @param max End of the period to be extracted.
 	 */
 	public FilterExtractPeriod(int min, int max) {
-		// TODO
+		this.max= max;
+		this.min=min;
 		
 	}
 
-	@Override
 	public EEGModel applyFilter(EEGModel eeg) {
-		// TODO
-		
-		return null;
+		Measurement[] measures = eeg.getMeasurements();
+		Measurement[] filteredMeasurements = new Measurement[max-min+1];
+		if(this.max> measures.length || this.min<0) {
+			System.out.println("Los límites definidos no son válidos");
+		}else {
+			for(int j=0; j<max-min+1;j++) {
+				for(int i=this.min; i<= this.max; i++) {
+					filteredMeasurements[j]=measures[i];
+				}
+			}
+			
+		}
+		EEGModel result = new EEGModel(filteredMeasurements);
+		return result;
 	}
 }

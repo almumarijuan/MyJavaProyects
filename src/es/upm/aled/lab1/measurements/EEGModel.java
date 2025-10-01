@@ -56,8 +56,10 @@ public class EEGModel {
 	 * @param measurements The Measurements that make up the EEGModel.
 	 */
 	public EEGModel(Measurement[] measurements) {
-		// TODO
-		
+		this.measurements = new ArrayList<Measurement>();
+		for (int i =0; i< measurements.length; i++) {
+			this.measurements.add(measurements[i]);
+		}
 	}
 
 	/**
@@ -89,9 +91,7 @@ public class EEGModel {
 	 * @return The new EEGModel.
 	 */
 	public EEGModel filter(Filter filter) {
-		// TODO
-		
-		return null;
+		return filter.applyFilter(this);
 	}
 
 	/**
@@ -130,8 +130,21 @@ public class EEGModel {
 	 * @throws IOException Thrown if the file can't be written.
 	 */
 	public void saveFile(String fileName) throws IOException {
-		// TODO
+		File archivo = new File(fileName);
+		FileOutputStream fos = new FileOutputStream(archivo);
+		PrintStream out = new PrintStream(fos,true);
 		
+		for( int i =0; i< measurements.size(); i++) {
+			Measurement m = measurements.get(i);
+			int numCanales = m.numChannels();
+			out.print(i);
+			for (int j =0; j< numCanales; j++) {
+				out.print("," + m.getChannel(j));
+			}
+			out.println();
+		}
+		out.close();
+		System.out.println("EEG guardado correctamente en: "+ archivo.getAbsolutePath());
 	}
 
 	/**
@@ -244,18 +257,50 @@ public class EEGModel {
 		}
 		return new Measurement(curDataPacket_values);
 	}
-
 	public static void main(String[] args) {
-		if (args.length > 0) {
-			EEGModel eeg = new EEGModel(args[0]);
-			eeg.plotData();
-			// TODO
-			
-		} else {
-			EEGModel eeg = new EEGModel();
-			eeg.createSyntheticData(1000);
-			// TODO
-			
-		}
-	}
+		EEGModel eeg = new EEGModel();
+		try {
+	        eeg.loadFile("OpenBCI_raw_1.txt");
+	    } catch (IOException e) {
+	        e.printStackTrace();
+	        return;
+	    }
+		int n = eeg.getMeasurements()[0].numChannels();
+		int[] last3 = { n - 3, n - 2, n - 1 };
+		
+		EEGModel m1 = eeg.filter(new FilterExtractChannels(last3));
+		EEGModel m2 = m1.filter(new FilterExtractPeriod(2750, 5750));
+
+		m2.plotData();
+
+	
+}
+	
+	//PARA QUE SE USE SAVEFILE
+//	public static void main(String[] args) {
+//			EEGModel eeg = new EEGModel();
+//			eeg.createSyntheticData(1000);
+//			try {
+//				eeg.saveFile("Synthetic.txt");
+//			} catch (IOException e) {
+//				e.printStackTrace();
+//			}
+//		
+//	}
+	//ORIGINAL
+//	public static void main(String[] args) {
+//		if (args.length > 0) {
+//			EEGModel eeg = new EEGModel(args[0]);
+//			eeg.plotData();
+//			
+//		} else {
+//			EEGModel eeg = new EEGModel();
+//			eeg.createSyntheticData(1000);
+//			try {
+//				eeg.saveFile("Synthetic.txt");
+//			} catch (IOException e) {
+//				e.printStackTrace();
+//			}
+//		}
+//	}
 }
